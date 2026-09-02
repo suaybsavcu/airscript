@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIRscript — Fırsat İhalesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<nav>
+  <div class="brand">
+    <div class="brand-mark">A</div>
+    <div class="brand-name">AIR<span class="brand-small">script</span><span>.</span></div>
+  </div>
+  <div class="nav-links">
+    <a onclick="scrollToId('nasil')">Nasıl çalışır</a>
+    <a onclick="scrollToId('ihaleler')">Açık ihaleler</a>
+    <a id="towerLink" onclick="toggleTower()" style="display:none;">Kule paneli</a>
+    <a id="authLink" onclick="openAuth()">Giriş yap</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="wrap" style="padding:0;">
+    <div class="eyebrow"><span class="dot"></span> <span id="liveCount">0</span> fırsat izleniyor</div>
+    <h1>Fırsatı biz buluruz.<br><em>Erişimi</em> siz kazanırsınız.</h1>
+    <p class="hero-sub">AIRscript, düşük fiyatlı ve hata fiyatlı uçak bileti fırsatlarını tarar. Biletin kendisini satmayız — fırsatın detayına en yüksek teklifi veren erişir, bileti kendi adına kendisi alır.</p>
+    <div class="cta-row">
+      <button class="btn btn-amber" onclick="scrollToId('ihaleler')">Açık ihaleleri gör</button>
+      <button class="btn btn-ghost" onclick="scrollToId('nasil')">Nasıl çalışır?</button>
+    </div>
+  </div>
+</div>
+
+<section id="nasil">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-label">Süreç</div>
+      <h2>Üç adımda çalışır</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>Fırsat bulunur</h3>
+        <p>Hata fiyatları ve olağanüstü indirimler taranır, teaser olarak yayınlanır. Rota ve rezervasyon linki ihale bitene kadar gizli kalır.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>İhale açılır</h3>
+        <p>Kısa süreli bir teklif penceresi açılır. Katılımcılar erişim hakkı için teklif verir, en yüksek teklif önde gider.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>Kazanan öder, siz uçarsınız</h3>
+        <p>İhaleyi kazanan küçük bir erişim ücreti öder, rota + rezervasyon linkini görür. Bileti kendi kartıyla, kendi adına satın alır.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ihaleler">
+  <div class="wrap">
+    <div class="auctions-head">
+      <div>
+        <div class="section-label">Şu an açık</div>
+        <h2>Aktif ihaleler</h2>
+      </div>
+    </div>
+
+    <div class="tower-panel" id="towerPanel">
+      <div class="board-title">Yeni fırsat yayınla</div>
+      <div class="tower-grid">
+        <div>
+          <label>Teaser başlık</label>
+          <input id="f-title" placeholder="İST → Batı Avrupa, %70 altı">
+        </div>
+        <div>
+          <label>Başlangıç teklifi (₺)</label>
+          <input id="f-start" type="number" placeholder="150">
+        </div>
+        <div class="full">
+          <label>Kısa açıklama</label>
+          <textarea id="f-desc" placeholder="Ekonomi, gidiş-dönüş, Kasım penceresi..."></textarea>
+        </div>
+        <div>
+          <label>Süre (saniye)</label>
+          <input id="f-duration" type="number" placeholder="900">
+        </div>
+        <div>
+          <label>Erişim ücreti (₺)</label>
+          <input id="f-fee" type="number" placeholder="49">
+        </div>
+        <div class="full">
+          <label>Gizli rezervasyon linki</label>
+          <input id="f-link" placeholder="https://havayolu.com/rez/xxxx">
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-amber" onclick="addDeal()">Fırsatı yayınla</button>
+        <span id="towerMsg" class="form-msg"></span>
+      </div>
+    </div>
+
+    <div class="auction-grid" id="auctionGrid" style="margin-top:26px;"></div>
+    <p id="emptyState" class="muted-note" style="display:none;">Şu anda açık ihale yok. Az sonra tekrar bak.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="foot-note">
+      <strong>AIRscript</strong> bilet satmaz, seyahat acenteliği hizmeti sunmaz. Ödenen ücret, bulunan bir fırsatın detayına erken erişim karşılığındadır — rezervasyon işlemi tamamen kullanıcı tarafından, havayolunun kendi kanalından yapılır.
+    </p>
+  </div>
+</footer>
+
+<!-- Auth modal -->
+<div class="modal-backdrop" id="authBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="board-title" id="authTitle">Giriş yap</div>
+      <button class="modal-close" onclick="closeAuth()">✕</button>
+    </div>
+    <div class="modal-body">
+      <label>E-posta</label>
+      <input id="auth-email" type="email" placeholder="sen@ornek.com">
+      <label>Şifre</label>
+      <input id="auth-password" type="password" placeholder="En az 6 karakter">
+      <p id="authError" class="form-msg error"></p>
+      <button class="btn btn-amber" style="width:100%;" id="authSubmit" onclick="submitAuth()">Giriş yap</button>
+      <p class="switch-line">
+        <span id="authSwitchText">Hesabın yok mu?</span>
+        <a onclick="toggleAuthMode()" id="authSwitchLink">Kayıt ol</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

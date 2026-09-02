@@ -1,0 +1,40 @@
+const jwt = require('jsonwebtoken');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+
+function requireAuth(req, res, next) {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'Giriş gerekli.' });
+  }
+  const token = header.slice(7);
+  try {
+    const payload = jwt.verify(token, JWT_SECRET);
+    req.user = payload; // { id, email, is_admin }
+    next();
+  } catch {
+    return res.status(401).json({ error: 'Oturum geçersiz veya süresi dolmuş.' });
+  }
+}
+
+// Attaches req.user if a valid token is present, but does not block the request otherwise.
+function optionalAuth(req, res, next) {
+  const header = req.headers.authorization;
+  if (header && header.startsWith('Bearer ')) {
+    try {
+      req.user = jwt.verify(header.slice(7), JWT_SECRET);
+    } catch {
+      /* ignore invalid token, treat as anonymous */
+    }
+  }
+  next();
+}
+
+function requireAdmin(req, res, next) {
+  if (!req.user || !req.user.is_admin) {
+    return res.status(403).json({ error: 'Bu işlem için yönetici yetkisi gerekli.' });
+  }
+  next();
+}
+
+module.exports = { requireAuth, optionalAuth, requireAdmin, JWT_SECRET };
