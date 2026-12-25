@@ -151,7 +151,7 @@ function renderDeals() {
         </div>
         ${isOpen ? `
           <div class="bid-form">
-            <input type="number" id="bid-${d.id}" placeholder="Min. ${fmt(d.current_bid + 10)}" min="${d.current_bid + 10}">
+            <input type="number" id="bid-${d.id}" placeholder="Min. ${fmt(d.current_bid + 1)}" min="${d.current_bid + 1}" step="1">
             <button class="btn btn-amber" onclick="placeBid(${d.id})">Teklif ver</button>
           </div>
         ` : ''}
