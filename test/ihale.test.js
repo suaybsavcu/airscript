@@ -62,3 +62,20 @@ test('gizli link ödeme yapmayan kimseye gösterilmez', async () => {
   assert.equal((await listeden(id, ali)).real_link, FIRSAT.real_link);
   assert.equal((await listeden(id, veli)).real_link, null);
 });
+
+test('geçersiz tutar ya da süreyle fırsat açılamaz', async () => {
+  const gecersizler = [
+    { start_bid: -5 },
+    { start_bid: 10.5 },
+    { start_bid: 'abc' },
+    { access_fee: -1 },
+    { duration_seconds: -60 },
+    { duration_seconds: 'abc' },
+    { duration_seconds: 1e15 },
+  ];
+  for (const d of gecersizler) {
+    const res = await istek('POST', '/api/deals', { ...FIRSAT, ...d }, admin.token);
+    assert.equal(res.status, 400, JSON.stringify(d));
+  }
+  assert.equal((await istek('POST', '/api/deals', undefined, admin.token)).status, 400);
+});

@@ -2,6 +2,11 @@ const express = require('express');
 const db = require('../db');
 const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/auth');
 
+const MAX_SURE_SANIYE = 30 * 24 * 60 * 60;
+
+// Tutarlar tam lira olarak saklanır (INTEGER sütunlar).
+const isTutar = (n) => Number.isSafeInteger(n) && n >= 0;
+
 module.exports = function (io) {
   const router = express.Router();
   const stripeKey = process.env.STRIPE_SECRET_KEY;
@@ -50,11 +55,18 @@ module.exports = function (io) {
   });
 
   router.post('/', requireAuth, requireAdmin, (req, res) => {
-    const { title, description, real_link, start_bid, access_fee, duration_seconds } = req.body;
+    const { title, description, real_link, start_bid, access_fee, duration_seconds } = req.body || {};
     if (!title || !real_link || !start_bid || !duration_seconds) {
       return res.status(400).json({ error: 'Başlık, gizli link, başlangıç teklifi ve süre gerekli.' });
     }
-    const endsAt = new Date(Date.now() + Number(duration_seconds) * 1000).toISOString();
+    const sure = Number(duration_seconds);
+    if (!isTutar(Number(start_bid)) || !isTutar(Number(access_fee) || 0)) {
+      return res.status(400).json({ error: 'Başlangıç teklifi ve erişim ücreti negatif olmayan tam sayı olmalı.' });
+    }
+    if (!(sure > 0 && sure <= MAX_SURE_SANIYE)) {
+      return res.status(400).json({ error: 'Süre 1 saniye ile 30 gün arasında olmalı.' });
+    }
+    const endsAt = new Date(Date.now() + sure * 1000).toISOString();
     const info = db.prepare(
       `INSERT INTO deals (title, description, real_link, start_bid, current_bid, access_fee, ends_at, created_by)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
