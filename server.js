@@ -23,6 +23,14 @@ app.use('/api/deals', dealsRoutesFactory(io));
 
 app.get('/health', (req, res) => res.json({ ok: true }));
 
+// Express'in varsayılan hata sayfası HTML döner; istemci her yanıtta JSON bekliyor.
+app.use('/api', (err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = err.status || err.statusCode || 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ error: status < 500 ? 'Geçersiz istek.' : 'Sunucu hatası.' });
+});
+
 io.on('connection', () => {
   /* clients just listen for deal:new / deal:bid / deal:closed / deal:unlocked */
 });

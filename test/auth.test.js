@@ -21,3 +21,9 @@ test('aynı e-posta ikinci kez kaydedilemez, giriş büyük/küçük harfe duyar
   const yanlis = await istek('POST', '/api/auth/login', { email: 'uye@ornek.com', password: 'yanlis' });
   assert.equal(yanlis.status, 401);
 });
+
+test('bozuk JSON gövdesi JSON hata yanıtı alır', async () => {
+  const res = await istek('POST', '/api/auth/login', '{bozuk');
+  assert.equal(res.status, 400);
+  assert.equal(res.data.error, 'Geçersiz istek.');
+});
