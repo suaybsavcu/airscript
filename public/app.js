@@ -109,6 +109,10 @@ function renderDeals() {
   }
   empty.style.display = 'none';
 
+  // Başkasının teklifi listeyi yeniden çizer; yazılmakta olan tutar ve imleç kaybolmasın.
+  const drafts = [...grid.querySelectorAll('.bid-form input')].filter((i) => i.value).map((i) => [i.id, i.value]);
+  const focusedId = grid.contains(document.activeElement) ? document.activeElement.id : '';
+
   grid.innerHTML = deals.map(d => {
     const left = secondsLeft(d.ends_at);
     const isOpen = d.status === 'open' && left > 0;
@@ -159,6 +163,12 @@ function renderDeals() {
       </div>
     `;
   }).join('');
+
+  for (const [id, value] of drafts) {
+    const input = document.getElementById(id);
+    if (input) input.value = value;
+  }
+  if (focusedId) document.getElementById(focusedId)?.focus();
 }
 
 // Tırnaklar da kaçırılır: çıktı öznitelik (href="...") içinde de kullanılıyor.
