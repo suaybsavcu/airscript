@@ -55,6 +55,11 @@ db.exec(`
     FOREIGN KEY(deal_id) REFERENCES deals(id),
     FOREIGN KEY(user_id) REFERENCES users(id)
   );
+
+  -- Süresi dolan ihaleler 3 saniyede bir taranıyor; webhook ödemeyi oturum kimliğiyle arıyor.
+  CREATE INDEX IF NOT EXISTS idx_deals_status_ends ON deals(status, ends_at);
+  CREATE INDEX IF NOT EXISTS idx_bids_deal ON bids(deal_id);
+  CREATE INDEX IF NOT EXISTS idx_payments_session ON payments(stripe_session_id);
 `);
 
 module.exports = db;
