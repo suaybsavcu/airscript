@@ -1,0 +1,23 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { istek, kayit, db } = require('./yardimci');
+
+test('sağlık kontrolü ok döner', async () => {
+  const res = await istek('GET', '/health');
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.data, { ok: true });
+});
+
+test('ilk kullanıcı yönetici olur, ikincisi olmaz', async () => {
+  assert.equal((await kayit('admin@ornek.com')).user.is_admin, true);
+  assert.equal((await kayit('uye@ornek.com')).user.is_admin, false);
+});
+
+test('aynı e-posta ikinci kez kaydedilemez, giriş büyük/küçük harfe duyarsızdır', async () => {
+  const tekrar = await istek('POST', '/api/auth/register', { email: 'UYE@ornek.com', password: 'sifre123' });
+  assert.equal(tekrar.status, 409);
+  const giris = await istek('POST', '/api/auth/login', { email: 'Uye@Ornek.com', password: 'sifre123' });
+  assert.equal(giris.status, 200);
+  const yanlis = await istek('POST', '/api/auth/login', { email: 'uye@ornek.com', password: 'yanlis' });
+  assert.equal(yanlis.status, 401);
+});

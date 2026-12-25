@@ -40,7 +40,8 @@ module.exports = function (io) {
   }
 
   // Sweep for expired auctions periodically.
-  setInterval(closeExpiredDeals, 3000);
+  // unref: zamanlayıcı tek başına süreci ayakta tutmasın (testler kapanabilsin).
+  setInterval(closeExpiredDeals, 3000).unref();
 
   router.get('/', optionalAuth, (req, res) => {
     closeExpiredDeals();

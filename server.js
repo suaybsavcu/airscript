@@ -28,6 +28,10 @@ io.on('connection', () => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log(`AIRscript sunucusu http://localhost:${PORT} adresinde çalışıyor`);
-});
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`AIRscript sunucusu http://localhost:${PORT} adresinde çalışıyor`);
+  });
+}
+
+module.exports = { app, server, io };
