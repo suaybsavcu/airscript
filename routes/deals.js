@@ -64,6 +64,11 @@ module.exports = function (io) {
     db.prepare('INSERT INTO bids (deal_id, user_id, amount) VALUES (?, ?, ?)').run(dealId, userId, amount);
   });
 
+  const markPaid = db.transaction((payment) => {
+    db.prepare('UPDATE deals SET winner_paid = 1 WHERE id = ? AND winner_id = ?').run(payment.deal_id, payment.user_id);
+    db.prepare(`UPDATE payments SET status = 'paid' WHERE id = ?`).run(payment.id);
+  });
+
   router.get('/', optionalAuth, (req, res) => {
     closeExpiredDeals();
     const rows = db.prepare('SELECT * FROM deals ORDER BY created_at DESC').all();
@@ -177,12 +182,14 @@ module.exports = function (io) {
     }
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object;
-      const dealId = Number(session.metadata.deal_id);
-      db.prepare('UPDATE deals SET winner_paid = 1 WHERE id = ?').run(dealId);
-      db.prepare(
-        `UPDATE payments SET status = 'paid' WHERE stripe_session_id = ?`
-      ).run(session.id);
-      io.emit('deal:unlocked', { id: dealId });
+      // Oturum tamamlanmış ama para henüz gelmemiş olabilir (gecikmeli ödeme yöntemleri).
+      // Fırsat, metadata yerine bizim açtığımız ödeme kaydından bulunur: aynı Stripe hesabındaki
+      // başka oturumlar da bu adrese düşer.
+      const payment = db.prepare('SELECT * FROM payments WHERE stripe_session_id = ?').get(session.id);
+      if (session.payment_status === 'paid' && payment) {
+        markPaid(payment);
+        io.emit('deal:unlocked', { id: payment.deal_id });
+      }
     }
     res.sendStatus(200);
   });

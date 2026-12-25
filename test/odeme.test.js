@@ -58,3 +58,11 @@ test('imzası yanlış istek reddedilir', async () => {
   assert.equal(durum, 400);
   assert.equal(odendi(id), 0);
 });
+
+test('ödenmemiş ya da bize ait olmayan oturum linki açmaz', async () => {
+  const { id, oturum } = await kazanilmisFirsat();
+  assert.equal(await webhook({ id: oturum, payment_status: 'unpaid', metadata: { deal_id: String(id) } }), 200);
+  assert.equal(await webhook({ id: 'cs_yabanci', payment_status: 'paid', metadata: { deal_id: String(id) } }), 200);
+  assert.equal(await webhook({ id: 'cs_yabanci', payment_status: 'paid', metadata: null }), 200);
+  assert.equal(odendi(id), 0);
+});
