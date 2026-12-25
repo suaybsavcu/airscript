@@ -27,3 +27,11 @@ test('bozuk JSON gövdesi JSON hata yanıtı alır', async () => {
   assert.equal(res.status, 400);
   assert.equal(res.data.error, 'Geçersiz istek.');
 });
+
+test('gövdesiz ya da metin olmayan kimlik bilgileri 400 alır', async () => {
+  for (const yol of ['/api/auth/register', '/api/auth/login']) {
+    assert.equal((await istek('POST', yol)).status, 400);
+    assert.equal((await istek('POST', yol, { email: 5, password: 'sifre123' })).status, 400);
+    assert.equal((await istek('POST', yol, { email: 'a@b.co', password: { length: 9 } })).status, 400);
+  }
+});

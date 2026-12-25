@@ -15,8 +15,8 @@ function signToken(user) {
 }
 
 router.post('/register', (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password || password.length < 6) {
+  const { email, password } = req.body || {};
+  if (typeof email !== 'string' || typeof password !== 'string' || !email || password.length < 6) {
     return res.status(400).json({ error: 'Geçerli bir e-posta ve en az 6 karakterli şifre gerekli.' });
   }
   const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email.toLowerCase());
@@ -35,9 +35,12 @@ router.post('/register', (req, res) => {
 });
 
 router.post('/login', (req, res) => {
-  const { email, password } = req.body;
-  const user = db.prepare('SELECT * FROM users WHERE email = ?').get((email || '').toLowerCase());
-  if (!user || !bcrypt.compareSync(password || '', user.password_hash)) {
+  const { email, password } = req.body || {};
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({ error: 'E-posta ve şifre gerekli.' });
+  }
+  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email.toLowerCase());
+  if (!user || !bcrypt.compareSync(password, user.password_hash)) {
     return res.status(401).json({ error: 'E-posta veya şifre hatalı.' });
   }
   const token = signToken(user);
