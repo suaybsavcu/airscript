@@ -48,3 +48,9 @@ test('silinen kullanıcının oturumu geçersizdir', async () => {
   db.prepare('DELETE FROM users WHERE id = ?').run(user.id);
   assert.equal((await istek('GET', '/api/auth/me', undefined, token)).status, 401);
 });
+
+test('sayfanın kullandığı socket.io istemcisi sunucudan gelir', async () => {
+  const sayfa = await istek('GET', '/');
+  assert.match(sayfa.text, /src="\/socket\.io\/socket\.io\.js"/);
+  assert.equal((await istek('GET', '/socket.io/socket.io.js')).status, 200);
+});
