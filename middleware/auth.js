@@ -1,7 +1,13 @@
 const jwt = require('jsonwebtoken');
 const db = require('../db');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+const ORNEK_ANAHTARLAR = ['dev-secret-change-me', 'change-this-to-a-long-random-string'];
+const JWT_SECRET = process.env.JWT_SECRET || ORNEK_ANAHTARLAR[0];
+
+// Örnek anahtar herkese açık repoda duruyor; onunla herkes yönetici token'ı üretebilir.
+if (process.env.NODE_ENV === 'production' && ORNEK_ANAHTARLAR.includes(JWT_SECRET)) {
+  throw new Error('Üretimde JWT_SECRET tanımlanmalı (uzun ve rastgele bir değer).');
+}
 
 function requireAuth(req, res, next) {
   const header = req.headers.authorization;
