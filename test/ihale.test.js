@@ -95,3 +95,13 @@ test('kesirli, sonsuz ya da eksik teklif reddedilir', async () => {
   assert.equal((await istek('POST', `/api/deals/${id}/bid`, undefined, ali.token)).status, 400);
   assert.equal((await listeden(id)).current_bid, FIRSAT.start_bid);
 });
+
+test('teklif geçmişe yazılamazsa güncel teklif de değişmez', async (t) => {
+  const { id } = await firsatAc();
+  t.mock.method(console, 'error', () => {});
+  db.exec(`CREATE TRIGGER bozuk BEFORE INSERT ON bids BEGIN SELECT RAISE(ABORT, 'disk'); END`);
+  const res = await teklif(id, 200, ali);
+  db.exec('DROP TRIGGER bozuk');
+  assert.equal(res.status, 500);
+  assert.equal((await listeden(id)).current_bid, FIRSAT.start_bid);
+});

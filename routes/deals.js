@@ -57,6 +57,12 @@ module.exports = function (io) {
   // unref: zamanlayıcı tek başına süreci ayakta tutmasın (testler kapanabilsin).
   setInterval(closeExpiredDeals, 3000).unref();
 
+  // Güncel teklif ile teklif geçmişi birlikte yazılır; biri başarısız olursa ikisi de geri alınır.
+  const saveBid = db.transaction((dealId, userId, amount) => {
+    db.prepare('UPDATE deals SET current_bid = ?, current_bidder_id = ? WHERE id = ?').run(amount, userId, dealId);
+    db.prepare('INSERT INTO bids (deal_id, user_id, amount) VALUES (?, ?, ?)').run(dealId, userId, amount);
+  });
+
   router.get('/', optionalAuth, (req, res) => {
     closeExpiredDeals();
     const rows = db.prepare('SELECT * FROM deals ORDER BY created_at DESC').all();
@@ -110,12 +116,7 @@ module.exports = function (io) {
     if (amount <= deal.current_bid) {
       return res.status(400).json({ error: `Teklif, güncel tekliften (₺${deal.current_bid}) yüksek olmalı.` });
     }
-    db.prepare(
-      'UPDATE deals SET current_bid = ?, current_bidder_id = ? WHERE id = ?'
-    ).run(amount, req.user.id, deal.id);
-    db.prepare(
-      'INSERT INTO bids (deal_id, user_id, amount) VALUES (?, ?, ?)'
-    ).run(deal.id, req.user.id, amount);
+    saveBid(deal.id, req.user.id, amount);
 
     const updated = db.prepare('SELECT * FROM deals WHERE id = ?').get(deal.id);
     io.emit('deal:bid', { id: deal.id, current_bid: amount, ends_at: updated.ends_at });
