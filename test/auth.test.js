@@ -41,3 +41,10 @@ test('biçimsiz e-posta kaydedilmez', async () => {
     assert.equal((await istek('POST', '/api/auth/register', { email, password: 'sifre123' })).status, 400, email);
   }
 });
+
+test('silinen kullanıcının oturumu geçersizdir', async () => {
+  const { token, user } = await kayit('silinecek@ornek.com');
+  assert.equal((await istek('GET', '/api/auth/me', undefined, token)).data.user.email, 'silinecek@ornek.com');
+  db.prepare('DELETE FROM users WHERE id = ?').run(user.id);
+  assert.equal((await istek('GET', '/api/auth/me', undefined, token)).status, 401);
+});

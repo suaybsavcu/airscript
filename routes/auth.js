@@ -50,6 +50,7 @@ router.post('/login', (req, res) => {
 
 router.get('/me', requireAuth, (req, res) => {
   const user = db.prepare('SELECT id, email, is_admin FROM users WHERE id = ?').get(req.user.id);
+  if (!user) return res.status(401).json({ error: 'Oturum geçersiz veya süresi dolmuş.' });
   res.json({ user: { ...user, is_admin: !!user.is_admin } });
 });
 
