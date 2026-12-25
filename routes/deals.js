@@ -103,8 +103,11 @@ module.exports = function (io) {
     if (deal.status !== 'open' || new Date(deal.ends_at) <= new Date()) {
       return res.status(400).json({ error: 'Bu ihale kapandı.' });
     }
-    const amount = Number(req.body.amount);
-    if (!amount || amount <= deal.current_bid) {
+    const amount = Number(req.body && req.body.amount);
+    if (!isTutar(amount)) {
+      return res.status(400).json({ error: 'Teklif tam sayı (₺) olmalı.' });
+    }
+    if (amount <= deal.current_bid) {
       return res.status(400).json({ error: `Teklif, güncel tekliften (₺${deal.current_bid}) yüksek olmalı.` });
     }
     db.prepare(

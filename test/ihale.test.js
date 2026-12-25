@@ -86,3 +86,12 @@ test('gizli link yalnızca http(s) adresi olabilir', async () => {
     assert.equal(res.status, 400, real_link);
   }
 });
+
+test('kesirli, sonsuz ya da eksik teklif reddedilir', async () => {
+  const { id } = await firsatAc();
+  for (const amount of [150.5, '1e999', 'abc', null, undefined]) {
+    assert.equal((await teklif(id, amount, ali)).status, 400, String(amount));
+  }
+  assert.equal((await istek('POST', `/api/deals/${id}/bid`, undefined, ali.token)).status, 400);
+  assert.equal((await listeden(id)).current_bid, FIRSAT.start_bid);
+});
