@@ -35,3 +35,9 @@ test('gövdesiz ya da metin olmayan kimlik bilgileri 400 alır', async () => {
     assert.equal((await istek('POST', yol, { email: 'a@b.co', password: { length: 9 } })).status, 400);
   }
 });
+
+test('biçimsiz e-posta kaydedilmez', async () => {
+  for (const email of ['', 'abc', 'a@b', 'a b@c.com', '@c.com']) {
+    assert.equal((await istek('POST', '/api/auth/register', { email, password: 'sifre123' })).status, 400, email);
+  }
+});

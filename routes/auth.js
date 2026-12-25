@@ -5,6 +5,7 @@ const db = require('../db');
 const { requireAuth, JWT_SECRET } = require('../middleware/auth');
 
 const router = express.Router();
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function signToken(user) {
   return jwt.sign(
@@ -16,7 +17,7 @@ function signToken(user) {
 
 router.post('/register', (req, res) => {
   const { email, password } = req.body || {};
-  if (typeof email !== 'string' || typeof password !== 'string' || !email || password.length < 6) {
+  if (typeof email !== 'string' || typeof password !== 'string' || !EMAIL_RE.test(email) || password.length < 6) {
     return res.status(400).json({ error: 'Geçerli bir e-posta ve en az 6 karakterli şifre gerekli.' });
   }
   const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email.toLowerCase());
