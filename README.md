@@ -23,6 +23,16 @@ node server.js
 
 Sonra `http://localhost:3000` adresini aç. İlk kayıt olduğunda navbar'da "Kule paneli" linki görünür — oradan fırsat ekleyebilirsin.
 
+Windows'ta `npm install` derleme aracı (Visual Studio) isterse `npm install --ignore-scripts` kullan; `better-sqlite3` hazır derlemeyi paketin içinde getirir.
+
+### Testler
+
+```bash
+npm test
+```
+
+Testler bellekteki bir SQLite veritabanıyla çalışır; `airscript.db` dosyana ve Stripe'a dokunmaz.
+
 Stripe anahtarı girmezsen site tamamen çalışır, sadece "erişim ücretini öde" adımı devreye girmez (hata mesajı döner). Ödeme akışını test etmek için aşağıdaki Stripe kurulumunu yap.
 
 ## Stripe kurulumu (gerçek ödeme almak için)
@@ -49,8 +59,9 @@ Adımlar (genel olarak hepsinde benzer):
 1. Bu klasörü bir GitHub reposuna push et.
 2. Seçtiğin platformda "New Web Service" oluştur, repoyu bağla.
 3. Ortam değişkenlerini (`.env.example`'daki hepsi) platformun "Environment Variables" kısmına gir.
+   `NODE_ENV=production` iken `JWT_SECRET` boşsa ya da örnek değerdeyse sunucu açılmaz.
 4. `PUBLIC_URL` değerini deploy sonrası verilen gerçek adresle güncelle (Stripe yönlendirmeleri için gerekli).
-5. SQLite dosyasının kalıcı olması için platformun "persistent disk / volume" özelliğini `airscript.db` dosyasının bulunduğu klasöre bağla — yoksa her deploy'da veriler sıfırlanır.
+5. SQLite dosyasının kalıcı olması için platformun "persistent disk / volume" özelliğini `airscript.db` dosyasının bulunduğu klasöre bağla (ya da `DB_PATH` ile dosyayı kalıcı diske taşı) — yoksa her deploy'da veriler sıfırlanır.
 
 Bir alan adı bağlamak istersen, platformun "Custom Domain" ayarından DNS kaydını (genelde bir CNAME) kendi domain sağlayıcında (GoDaddy, Namecheap vb.) tanımlaman yeterli.
 
