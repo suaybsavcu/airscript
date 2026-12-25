@@ -19,12 +19,17 @@ function fmtTime(s) {
 // ---------- auth ----------
 async function fetchMe() {
   if (!token) return;
-  const res = await fetch(`${API}/auth/me`, { headers: authHeaders() });
+  let res;
+  try {
+    res = await fetch(`${API}/auth/me`, { headers: authHeaders() });
+  } catch {
+    return; // sunucuya ulaşılamadı: oturumu silme
+  }
   if (res.ok) {
     const data = await res.json();
     me = data.user;
     updateAuthUI();
-  } else {
+  } else if (res.status === 401) {
     token = null;
     localStorage.removeItem('airscript_token');
   }
