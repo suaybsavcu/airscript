@@ -38,3 +38,27 @@ test('yetkisi alınan yönetici eski token ile fırsat açamaz', async () => {
   db.prepare('UPDATE users SET is_admin = 1 WHERE id = ?').run(admin.user.id);
   assert.equal(res.status, 403);
 });
+
+test('teklif güncel tekliften yüksek olmalı, kapanan ihale teklif almaz', async () => {
+  const { id } = await firsatAc();
+  assert.equal((await teklif(id, 100, ali)).status, 400);
+  assert.equal((await teklif(id, 110, ali)).data.deal.current_bid, 110);
+  assert.equal((await teklif(id, 105, veli)).status, 400);
+  suresiniBitir(id);
+  assert.equal((await teklif(id, 200, veli)).status, 400);
+  assert.equal((await teklif(99999, 200, veli)).status, 404);
+});
+
+test('gizli link ödeme yapmayan kimseye gösterilmez', async () => {
+  const { id } = await firsatAc();
+  await teklif(id, 150, ali);
+  suresiniBitir(id);
+  assert.equal((await listeden(id)).real_link, null);
+  assert.equal((await listeden(id, veli)).is_winner, false);
+  const kazanan = await listeden(id, ali);
+  assert.equal(kazanan.is_winner, true);
+  assert.equal(kazanan.real_link, null);
+  db.prepare('UPDATE deals SET winner_paid = 1 WHERE id = ?').run(id);
+  assert.equal((await listeden(id, ali)).real_link, FIRSAT.real_link);
+  assert.equal((await listeden(id, veli)).real_link, null);
+});
