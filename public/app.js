@@ -154,6 +154,7 @@ function renderDeals() {
             <input type="number" id="bid-${d.id}" placeholder="Min. ${fmt(d.current_bid + 1)}" min="${d.current_bid + 1}" step="1">
             <button class="btn btn-amber" onclick="placeBid(${d.id})">Teklif ver</button>
           </div>
+          <p class="form-msg error" id="bid-error-${d.id}" role="alert"></p>
         ` : ''}
       </div>
     `;
@@ -179,8 +180,10 @@ async function placeBid(id) {
   if (!res.ok) {
     input.style.borderColor = 'var(--red)';
     setTimeout(() => (input.style.borderColor = 'var(--seam)'), 800);
+    document.getElementById('bid-error-' + id).textContent = data.error || 'Teklif verilemedi.';
     return;
   }
+  input.value = '';
   await loadDeals();
   const card = document.getElementById('card-' + id);
   if (card) { card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 650); }
