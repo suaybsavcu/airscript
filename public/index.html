@@ -124,18 +124,18 @@
       <div class="board-title" id="authTitle">Giriş yap</div>
       <button class="modal-close" onclick="closeAuth()">✕</button>
     </div>
-    <div class="modal-body">
-      <label>E-posta</label>
-      <input id="auth-email" type="email" placeholder="sen@ornek.com">
-      <label>Şifre</label>
-      <input id="auth-password" type="password" placeholder="En az 6 karakter">
-      <p id="authError" class="form-msg error"></p>
-      <button class="btn btn-amber" style="width:100%;" id="authSubmit" onclick="submitAuth()">Giriş yap</button>
+    <form class="modal-body" onsubmit="event.preventDefault(); submitAuth()">
+      <label for="auth-email">E-posta</label>
+      <input id="auth-email" type="email" autocomplete="email" placeholder="sen@ornek.com">
+      <label for="auth-password">Şifre</label>
+      <input id="auth-password" type="password" autocomplete="current-password" placeholder="En az 6 karakter">
+      <p id="authError" class="form-msg error" role="alert"></p>
+      <button type="submit" class="btn btn-amber" style="width:100%;" id="authSubmit">Giriş yap</button>
       <p class="switch-line">
         <span id="authSwitchText">Hesabın yok mu?</span>
         <a onclick="toggleAuthMode()" id="authSwitchLink">Kayıt ol</a>
       </p>
-    </div>
+    </form>
   </div>
 </div>
 
