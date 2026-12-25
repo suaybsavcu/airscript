@@ -7,6 +7,15 @@ const MAX_SURE_SANIYE = 30 * 24 * 60 * 60;
 // Tutarlar tam lira olarak saklanır (INTEGER sütunlar).
 const isTutar = (n) => Number.isSafeInteger(n) && n >= 0;
 
+// Link kazananın sayfasında href olarak kullanılır; javascript: gibi şemalar kabul edilmez.
+function isHttpUrl(value) {
+  try {
+    return ['http:', 'https:'].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}
+
 module.exports = function (io) {
   const router = express.Router();
   const stripeKey = process.env.STRIPE_SECRET_KEY;
@@ -58,6 +67,9 @@ module.exports = function (io) {
     const { title, description, real_link, start_bid, access_fee, duration_seconds } = req.body || {};
     if (!title || !real_link || !start_bid || !duration_seconds) {
       return res.status(400).json({ error: 'Başlık, gizli link, başlangıç teklifi ve süre gerekli.' });
+    }
+    if (!isHttpUrl(real_link)) {
+      return res.status(400).json({ error: 'Gizli link http:// veya https:// ile başlayan bir adres olmalı.' });
     }
     const sure = Number(duration_seconds);
     if (!isTutar(Number(start_bid)) || !isTutar(Number(access_fee) || 0)) {

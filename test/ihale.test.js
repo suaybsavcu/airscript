@@ -79,3 +79,10 @@ test('geçersiz tutar ya da süreyle fırsat açılamaz', async () => {
   }
   assert.equal((await istek('POST', '/api/deals', undefined, admin.token)).status, 400);
 });
+
+test('gizli link yalnızca http(s) adresi olabilir', async () => {
+  for (const real_link of ['javascript:alert(1)', 'havayolu', 'data:text/html,x']) {
+    const res = await istek('POST', '/api/deals', { ...FIRSAT, real_link }, admin.token);
+    assert.equal(res.status, 400, real_link);
+  }
+});
