@@ -37,4 +37,4 @@ async function kayit(email, password = 'sifre123') {
   return res.data;
 }
 
-module.exports = { istek, kayit, db };
+module.exports = { istek, kayit, db, adres: hazir };
