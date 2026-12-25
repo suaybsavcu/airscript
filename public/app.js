@@ -119,7 +119,7 @@ function renderDeals() {
     let revealBlock = '';
     if (!isOpen && d.is_winner) {
       if (d.real_link) {
-        revealBlock = `<div class="card-reveal">Rezervasyon: <a href="${d.real_link}" target="_blank" style="color:var(--amber)">${d.real_link}</a></div>`;
+        revealBlock = `<div class="card-reveal">Rezervasyon: <a href="${escapeHtml(d.real_link)}" target="_blank" rel="noopener noreferrer" style="color:var(--amber)">${escapeHtml(d.real_link)}</a></div>`;
       } else {
         revealBlock = `
           <div class="card-reveal">
@@ -160,10 +160,10 @@ function renderDeals() {
   }).join('');
 }
 
+// Tırnaklar da kaçırılır: çıktı öznitelik (href="...") içinde de kullanılıyor.
 function escapeHtml(s) {
-  const div = document.createElement('div');
-  div.textContent = s;
-  return div.innerHTML;
+  const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(s).replace(/[&<>"']/g, (ch) => map[ch]);
 }
 
 async function placeBid(id) {
