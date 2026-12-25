@@ -24,7 +24,8 @@ module.exports = function (io) {
   function publicDeal(d, viewerId) {
     // Never send the real_link unless the viewer is the winner AND has paid.
     const isWinner = viewerId && d.winner_id === viewerId;
-    const unlocked = isWinner && d.winner_paid;
+    // Erişim ücreti 0 ise ödenecek bir şey yoktur (Stripe da 0 tutarlı oturum açmaz).
+    const unlocked = isWinner && (d.winner_paid || d.access_fee === 0);
     return {
       id: d.id,
       title: d.title,

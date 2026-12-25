@@ -105,3 +105,12 @@ test('teklif geçmişe yazılamazsa güncel teklif de değişmez', async (t) => 
   assert.equal(res.status, 500);
   assert.equal((await listeden(id)).current_bid, FIRSAT.start_bid);
 });
+
+test('erişim ücreti 0 olan fırsatın linki kazanana doğrudan açılır', async () => {
+  const { id } = await firsatAc({ access_fee: 0 });
+  await teklif(id, 150, ali);
+  assert.equal((await listeden(id, ali)).real_link, null, 'ihale sürerken gizli kalmalı');
+  suresiniBitir(id);
+  assert.equal((await listeden(id, ali)).real_link, FIRSAT.real_link);
+  assert.equal((await listeden(id, veli)).real_link, null);
+});
