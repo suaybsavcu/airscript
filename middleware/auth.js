@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const db = require('../db');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
 
@@ -31,7 +32,9 @@ function optionalAuth(req, res, next) {
 }
 
 function requireAdmin(req, res, next) {
-  if (!req.user || !req.user.is_admin) {
+  // Yetki token'dan değil veritabanından okunur: token 30 gün geçerli, yetki bu sürede alınabilir.
+  const row = req.user && db.prepare('SELECT is_admin FROM users WHERE id = ?').get(req.user.id);
+  if (!row || !row.is_admin) {
     return res.status(403).json({ error: 'Bu işlem için yönetici yetkisi gerekli.' });
   }
   next();
