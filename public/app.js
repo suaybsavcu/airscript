@@ -146,7 +146,7 @@ function renderDeals() {
           </div>
           <div class="card-stat card-timer">
             <div class="lbl">Kalan süre</div>
-            <div class="val" data-timer="${d.id}" data-ends="${d.ends_at}">${fmtTime(left)}</div>
+            <div class="val" ${isOpen ? `data-timer="${d.id}" data-ends="${d.ends_at}"` : ''}>${isOpen ? fmtTime(left) : 'Kapandı'}</div>
           </div>
         </div>
         ${isOpen ? `
