@@ -85,7 +85,7 @@ airscript/
 
 ## Tanıtım sayfası (GitHub Pages)
 
-`site/` klasörü [suaybsavcu.github.io/airscript](https://suaybsavcu.github.io/airscript/) adresinde yayınlanır. `main`'e her push'ta `pages.yml` klasörü `gh-pages` dalına taşır; o dalı elle düzenleme.
+`site/` klasörü [suaybsavcu.github.io/airscript](https://suaybsavcu.github.io/airscript/) adresinde yayınlanır. Pages `main` dalının kökünü yayınlar; kökteki `index.html` ziyaretçiyi `site/` klasörüne yönlendirir. `main`'e her push siteyi günceller.
 
 GitHub Pages yalnızca statik dosya sunar, bu yüzden sayfadaki pano tarayıcıda çalışan bir demodur. Gerçek ihaleler için sunucuyu yukarıdaki gibi yayına al.
 
