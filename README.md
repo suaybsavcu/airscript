@@ -1,29 +1,42 @@
 # AIRscript
 
-Ucuz/hata fiyatlı uçak bileti fırsatlarını ihale usulüyle "erişim bilgisi" olarak satan platform.
-AIRscript bilet satmaz — kazanan, rezervasyonu kendi adına kendi yapar.
+[![test](https://github.com/suaybsavcu/airscript/actions/workflows/test.yml/badge.svg)](https://github.com/suaybsavcu/airscript/actions/workflows/test.yml)
 
-**[Demoyu tarayıcıda dene](https://suaybsavcu.github.io/airscript/)** (örnek fırsatlar, gerçek ihale değil)
+Ucuz ve hata fiyatlı uçak bileti fırsatlarına **erişim hakkını** ihaleyle veren platform. Rota ihale bitene kadar gizli kalır; kazanan rezervasyon linkini görür ve bileti kendi adına kendisi alır. AIRscript bilet satmaz.
 
-## Mimari
+### 🌐 Site: [suaybsavcu.github.io/airscript](https://suaybsavcu.github.io/airscript/)
 
-- **Backend:** Node.js + Express + Socket.io (canlı teklif güncellemeleri için)
-- **Veritabanı:** SQLite (`better-sqlite3`) — tek dosya, kurulum gerektirmez
-- **Kimlik doğrulama:** E-posta/şifre + JWT (30 gün geçerli oturum)
-- **Ödeme:** Stripe Checkout (erişim ücreti tahsilatı için)
-- **Frontend:** Statik HTML/CSS/JS, backend tarafından `/public` altından servis edilir
+[![Demo pano: kazanılan ihalenin rotası açılmış, diğer ihaleler sürüyor](site/pano.jpg)](https://suaybsavcu.github.io/airscript/)
 
-İlk kayıt olan kullanıcı otomatik olarak **admin** (Kule paneli yetkisi) olur.
+Sitedeki pano tarayıcıda çalışan bir demodur: fırsatlar ve rakip teklifler örnektir, para çekilmez.
+
+**İçindekiler:** [Nasıl çalışır](#nasıl-çalışır) · [Yerelde çalıştırma](#yerelde-çalıştırma) · [Ayarlar](#ayarlar) · [Stripe kurulumu](#stripe-kurulumu) · [Yayına alma](#yayına-alma) · [Klasör yapısı](#klasör-yapısı) · [Bilinen sınırlamalar](#bilinen-sınırlamalar)
+
+## Nasıl çalışır
+
+1. Yönetici fırsatı **Kule paneli**nden yayınlar. Herkes başlığı ve kısa açıklamayı görür, rezervasyon linki sunucuda kalır.
+2. Süre dolana kadar teklif verilir. Yeni teklifler herkesin ekranına anında düşer.
+3. En yüksek teklifi veren kazanır, erişim ücretini öder ve linki görür. Erişim ücreti 0 ise link doğrudan açılır.
+
+| Katman | Kullanılan |
+|---|---|
+| Sunucu | Node.js, Express, Socket.io (canlı teklifler) |
+| Veritabanı | SQLite (`better-sqlite3`), tek dosya |
+| Oturum | E-posta ve şifre, 30 gün geçerli JWT |
+| Ödeme | Stripe Checkout (erişim ücreti) |
+| Arayüz | Statik HTML/CSS/JS, `public/` klasöründen sunulur |
 
 ## Yerelde çalıştırma
 
 ```bash
+git clone https://github.com/suaybsavcu/airscript.git
+cd airscript
 npm install
-cp .env.example .env    # gerekirse değerleri düzenle
-node server.js
+cp .env.example .env
+npm start
 ```
 
-Sonra `http://localhost:3000` adresini aç. İlk kayıt olduğunda navbar'da "Kule paneli" linki görünür — oradan fırsat ekleyebilirsin.
+Ardından `http://localhost:3000` adresini aç. **İlk kayıt olan kullanıcı yönetici olur** ve menüde "Kule paneli" bağlantısını görür.
 
 Windows'ta `npm install` derleme aracı (Visual Studio) isterse `npm install --ignore-scripts` kullan; `better-sqlite3` hazır derlemeyi paketin içinde getirir.
 
@@ -33,39 +46,50 @@ Windows'ta `npm install` derleme aracı (Visual Studio) isterse `npm install --i
 npm test
 ```
 
-Testler bellekteki bir SQLite veritabanıyla çalışır; `airscript.db` dosyana ve Stripe'a dokunmaz.
+Testler bellekteki bir veritabanıyla çalışır; `airscript.db` dosyana ve Stripe'a dokunmaz.
 
-Stripe anahtarı girmezsen site tamamen çalışır, sadece "erişim ücretini öde" adımı devreye girmez (hata mesajı döner). Ödeme akışını test etmek için aşağıdaki Stripe kurulumunu yap.
+## Ayarlar
 
-## Stripe kurulumu (gerçek ödeme almak için)
+Ayarlar `.env` dosyasından ya da ortam değişkenlerinden okunur.
 
-1. [dashboard.stripe.com](https://dashboard.stripe.com) üzerinden ücretsiz bir hesap aç.
-2. Test modunda **Developers → API keys** kısmından `sk_test_...` ile başlayan gizli anahtarı kopyala, `.env` dosyasındaki `STRIPE_SECRET_KEY`'e yapıştır.
-3. Webhook için [Stripe CLI](https://stripe.com/docs/stripe-cli) kur ve şunu çalıştır:
+| Değişken | Açıklama |
+|---|---|
+| `PORT` | Sunucunun portu, varsayılan 3000 |
+| `PUBLIC_URL` | Sitenin dışarıdan görünen adresi; Stripe ödeme sonrası buraya döner |
+| `DB_PATH` | SQLite dosyasının yolu; boşsa proje klasöründeki `airscript.db` |
+| `JWT_SECRET` | Oturum anahtarı, uzun ve rastgele olmalı. `NODE_ENV=production` iken boş ya da örnek değerdeyse sunucu açılmaz |
+| `STRIPE_SECRET_KEY` | Stripe gizli anahtarı |
+| `STRIPE_WEBHOOK_SECRET` | Stripe webhook imza anahtarı |
+
+Stripe anahtarları olmadan da uygulama çalışır; yalnızca erişim ücreti ödenemez.
+
+## Stripe kurulumu
+
+1. [Stripe panelinde](https://dashboard.stripe.com) test modundaki `sk_test_...` anahtarını kopyala, `STRIPE_SECRET_KEY` olarak ekle.
+2. Yerelde denemek için [Stripe CLI](https://stripe.com/docs/stripe-cli) ile webhook'u yönlendir:
    ```bash
    stripe listen --forward-to localhost:3000/api/deals/webhook
    ```
-   Bu komut sana bir `whsec_...` değeri verir — onu `.env` dosyasındaki `STRIPE_WEBHOOK_SECRET`'e yaz.
-4. Gerçek ödeme almaya hazır olduğunda test anahtarlarını canlı (`sk_live_...`) anahtarlarla değiştir ve Stripe hesabını doğrula (banka hesabı, kimlik doğrulama vb. Stripe'ın kendi süreci).
+   Komutun verdiği `whsec_...` değerini `STRIPE_WEBHOOK_SECRET` olarak ekle.
+3. Yayındaki sitede Stripe panelinden `https://<adresin>/api/deals/webhook` adresine `checkout.session.completed` olayını gönderen bir webhook oluştur ve onun `whsec_...` değerini kullan.
+4. Gerçek ödeme için Stripe hesabını doğrula ve test anahtarlarını canlı olanlarla değiştir.
 
-## Canlıya alma (hosting)
+## Yayına alma
 
-Bu proje herhangi bir Node.js barındırma servisine deploy edilebilir. Önerilen, en az efor isteyen seçenekler:
+### Uygulama
 
-- **Railway** (railway.app) — GitHub reposunu bağla, otomatik build/deploy yapar, ücretsiz katmanı var.
-- **Render** (render.com) — benzer şekilde GitHub'dan otomatik deploy, ücretsiz web servis katmanı var.
-- **Fly.io** — biraz daha CLI-ağırlıklı ama SQLite dosyasını kalıcı disk (volume) ile saklamana izin veriyor.
+Uygulama, sürekli çalışan bir Node.js sunucusu ve kalıcı disk ister. [Railway](https://railway.app), [Render](https://render.com) ve [Fly.io](https://fly.io) uygundur; kalıcı diskin seçtiğin plana dahil olup olmadığına bak.
 
-Adımlar (genel olarak hepsinde benzer):
+1. Repoyu servise bağla, başlatma komutunu `npm start` yap.
+2. Kalıcı disk ekle ve `DB_PATH` ile veritabanını o diske yönlendir. Yoksa her yayında veriler silinir.
+3. `NODE_ENV=production`, `JWT_SECRET` ve `PUBLIC_URL` değerlerini, ödeme alacaksan Stripe anahtarlarını gir.
+4. Site açılır açılmaz ilk hesabı kendin oluştur; yönetici o hesap olur.
 
-1. Bu klasörü bir GitHub reposuna push et.
-2. Seçtiğin platformda "New Web Service" oluştur, repoyu bağla.
-3. Ortam değişkenlerini (`.env.example`'daki hepsi) platformun "Environment Variables" kısmına gir.
-   `NODE_ENV=production` iken `JWT_SECRET` boşsa ya da örnek değerdeyse sunucu açılmaz.
-4. `PUBLIC_URL` değerini deploy sonrası verilen gerçek adresle güncelle (Stripe yönlendirmeleri için gerekli).
-5. SQLite dosyasının kalıcı olması için platformun "persistent disk / volume" özelliğini `airscript.db` dosyasının bulunduğu klasöre bağla (ya da `DB_PATH` ile dosyayı kalıcı diske taşı) — yoksa her deploy'da veriler sıfırlanır.
+### Tanıtım sitesi (GitHub Pages)
 
-Bir alan adı bağlamak istersen, platformun "Custom Domain" ayarından DNS kaydını (genelde bir CNAME) kendi domain sağlayıcında (GoDaddy, Namecheap vb.) tanımlaman yeterli.
+[Site](https://suaybsavcu.github.io/airscript/) `site/` klasöründedir. Pages `main` dalının kökünü yayınlar, kökteki `index.html` ziyaretçiyi `site/` klasörüne yönlendirir. `main`'e her push siteyi günceller.
+
+GitHub Pages yalnızca statik dosya sunar; gerçek ihaleler için uygulamanın ayrıca yayında olması gerekir.
 
 ## Klasör yapısı
 
@@ -74,23 +98,17 @@ airscript/
   server.js              # Express + Socket.io giriş noktası
   db.js                  # SQLite şeması ve bağlantısı
   middleware/auth.js     # JWT doğrulama
-  routes/auth.js         # kayıt / giriş / me
-  routes/deals.js        # fırsat listeleme, oluşturma, teklif, ödeme
-  public/
-    index.html
-    styles.css
-    app.js
-  site/                  # GitHub Pages tanıtım sayfası (demo pano)
+  routes/auth.js         # kayıt, giriş, oturum bilgisi
+  routes/deals.js        # fırsatlar, teklif, ödeme
+  public/                # uygulamanın arayüzü
+  site/                  # GitHub Pages tanıtım sitesi (demo pano)
+  index.html             # Pages için site/ klasörüne yönlendirme
+  test/                  # otomatik testler
 ```
 
-## Tanıtım sayfası (GitHub Pages)
+## Bilinen sınırlamalar
 
-`site/` klasörü [suaybsavcu.github.io/airscript](https://suaybsavcu.github.io/airscript/) adresinde yayınlanır. Pages `main` dalının kökünü yayınlar; kökteki `index.html` ziyaretçiyi `site/` klasörüne yönlendirir. `main`'e her push siteyi günceller.
-
-GitHub Pages yalnızca statik dosya sunar, bu yüzden sayfadaki pano tarayıcıda çalışan bir demodur. Gerçek ihaleler için sunucuyu yukarıdaki gibi yayına al.
-
-## Bilinen sınırlamalar / sıradaki adımlar
-
-- Fırsat bulma tarafı hâlâ manuel (Kule paneli üzerinden elle giriliyor). Otomatik tarama ayrı bir proje.
-- E-posta doğrulama / şifre sıfırlama yok.
-- Tek sunucu + SQLite; ciddi trafik beklenirse Postgres'e geçiş ve birden fazla sunucu instance'ı arasında Socket.io için bir adapter (ör. Redis) gerekir.
+- Kazanandan yalnızca erişim ücreti alınır, verdiği teklif tutarı tahsil edilmez.
+- Fırsatlar Kule panelinden elle girilir, otomatik tarama yoktur.
+- E-posta doğrulama ve şifre sıfırlama yoktur.
+- Tek sunucu ve SQLite için tasarlandı. Birden fazla sunucuda Postgres'e geçiş ve Socket.io için bir adapter (ör. Redis) gerekir.
