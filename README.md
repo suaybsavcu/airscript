@@ -3,6 +3,8 @@
 Ucuz/hata fiyatlı uçak bileti fırsatlarını ihale usulüyle "erişim bilgisi" olarak satan platform.
 AIRscript bilet satmaz — kazanan, rezervasyonu kendi adına kendi yapar.
 
+**[Demoyu tarayıcıda dene](https://suaybsavcu.github.io/airscript/)** (örnek fırsatlar, gerçek ihale değil)
+
 ## Mimari
 
 - **Backend:** Node.js + Express + Socket.io (canlı teklif güncellemeleri için)
@@ -78,7 +80,14 @@ airscript/
     index.html
     styles.css
     app.js
+  site/                  # GitHub Pages tanıtım sayfası (demo pano)
 ```
+
+## Tanıtım sayfası (GitHub Pages)
+
+`site/` klasörü [suaybsavcu.github.io/airscript](https://suaybsavcu.github.io/airscript/) adresinde yayınlanır. `main`'e her push'ta `pages.yml` klasörü `gh-pages` dalına taşır; o dalı elle düzenleme.
+
+GitHub Pages yalnızca statik dosya sunar, bu yüzden sayfadaki pano tarayıcıda çalışan bir demodur. Gerçek ihaleler için sunucuyu yukarıdaki gibi yayına al.
 
 ## Bilinen sınırlamalar / sıradaki adımlar
 
