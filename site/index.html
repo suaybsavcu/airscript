@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIRscript: uçak bileti fırsatlarının ihalesi</title>
+<meta name="description" content="Ucuz ve hata fiyatlı uçak bileti fırsatlarına erişim hakkını ihaleyle veren uygulama. Demoyu tarayıcında dene.">
+<meta name="theme-color" content="#0A0E13">
+<meta property="og:title" content="AIRscript: uçak bileti fırsatlarının ihalesi">
+<meta property="og:description" content="Rota ihale bitene kadar gizli. Kazanan öğrenir, bileti kendi adına alır.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://suaybsavcu.github.io/airscript/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="pano.mjs"></script>
+</head>
+<body>
+<a class="atla" href="#pano">Panoya geç</a>
+
+<header class="ust kap">
+  <a class="marka" href="./"><span class="marka-harf" aria-hidden="true">A</span>AIRscript</a>
+  <nav aria-label="Sayfa">
+    <a href="#nasil">Nasıl çalışır</a>
+    <a href="#kur">Kendin kur</a>
+    <a href="https://github.com/suaybsavcu/airscript">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="giris kap">
+    <h1><span>Fırsatı biz buluruz.</span> <span>Erişimi siz kazanırsınız.</span></h1>
+    <p>Ucuz ve hata fiyatlı uçak biletlerinin rotası ihale bitene kadar gizli kalır. Kazanan rotayı öğrenir, bileti kendi adına kendisi alır.</p>
+  </section>
+
+  <section class="kap" id="pano" aria-label="Demo ihale panosu" tabindex="-1">
+    <div class="pano">
+      <div class="pano-ust">
+        <p><strong>Demo pano.</strong> Fırsatlar ve rakip teklifler örnektir, para çekilmez.</p>
+        <button class="dugme-sade" id="duraklat" type="button">Duraklat</button>
+      </div>
+      <div class="satir basliklar" aria-hidden="true">
+        <span>Nereden</span><span>Nereye</span><span>İndirim</span><span>Teklif</span><span>Kalan</span><span>Durum</span>
+      </div>
+      <ul class="satirlar" id="satirlar"></ul>
+
+      <div class="tezgah" id="tezgah">
+        <div class="tezgah-bilgi">
+          <h2 id="secilen"></h2>
+          <p id="aciklama"></p>
+        </div>
+        <div class="tezgah-is">
+          <form id="teklifForm" novalidate>
+            <label for="tutar">Teklifin (₺)</label>
+            <div class="alan">
+              <input id="tutar" type="number" inputmode="numeric" step="1" aria-describedby="mesaj">
+              <button class="dugme" type="submit">Teklif ver</button>
+            </div>
+          </form>
+          <button class="dugme" id="ode" type="button" hidden></button>
+          <button class="dugme" id="sonraki" type="button" hidden>Açık bir ihale seç</button>
+          <p id="mesaj" class="mesaj" role="status"></p>
+        </div>
+      </div>
+    </div>
+    <noscript><p class="mesaj">Demo pano JavaScript ile çalışır. Kurulum adımları aşağıda.</p></noscript>
+  </section>
+
+  <section class="kap bolum" id="nasil">
+    <h2>Bir fırsatın panodaki yolu</h2>
+    <ol class="yol">
+      <li>
+        <div class="harfler" data-metin="BATI AVRUPA" aria-hidden="true"></div>
+        <div><h3>Fırsat yayınlanır</h3>
+        <p>Panoda yalnızca bölge, indirim ve kısa bir açıklama görünür. Rota ve rezervasyon linki gizli kalır.</p></div>
+      </li>
+      <li>
+        <div class="harfler" data-metin="₺184   0:42" aria-hidden="true"></div>
+        <div><h3>Teklifler yarışır</h3>
+        <p>Her teklif herkesin ekranına anında düşer. Süre dolduğunda en yüksek teklifi veren kazanır.</p></div>
+      </li>
+      <li>
+        <div class="harfler acildi" data-metin="LİZBON" aria-hidden="true"></div>
+        <div><h3>Rota kazanana açılır</h3>
+        <p>Kazanan erişim ücretini öder ve linki görür. Bileti havayolundan kendi kartıyla, kendi adına alır.</p></div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="kap bolum kur" id="kur">
+    <div>
+      <h2>Kendi panonu kur</h2>
+      <p>AIRscript bir Node.js uygulaması, kodun tamamı GitHub'da. Birkaç komutla bilgisayarında çalışır; veritabanı tek bir SQLite dosyasıdır.</p>
+      <p>İlk kayıt olan hesap yönetici olur ve fırsatları Kule panelinden yayınlar. Ödeme almak için Stripe anahtarı ve webhook adresi eklenir.</p>
+      <p><a href="https://github.com/suaybsavcu/airscript#readme">Kurulum ve yayına alma rehberi</a></p>
+    </div>
+    <div class="komut">
+      <pre id="komutlar" tabindex="0" aria-label="Kurulum komutları"><code>git clone https://github.com/suaybsavcu/airscript.git
+cd airscript
+npm install
+cp .env.example .env
+node server.js</code></pre>
+      <button class="dugme-sade" id="kopyala" type="button">Komutları kopyala</button>
+    </div>
+  </section>
+</main>
+
+<footer class="kap">
+  <p>AIRscript bilet satmaz, seyahat acenteliği hizmeti sunmaz. Ödenen ücret, bulunan bir fırsatın detayına erişim karşılığındadır. Rezervasyonu kullanıcı, havayolunun kendi kanalından yapar.</p>
+</footer>
+</body>
+</html>
